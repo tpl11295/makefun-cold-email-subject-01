@@ -19,6 +19,14 @@ for part in ("Formula:", "Example:", "[post]", "[number]", "[result]", "[timefra
 assert "pricing thread" in TEXT and "412 replies" in TEXT
 assert "18%" in TEXT and "30 days" in TEXT
 
+# The example must be fully filled: no unfilled [slot] may leak into it,
+# and both lines must use the same " — " separator so the example visibly
+# mirrors the formula's shape (criterion 5: craft).
+formula, example = TEXT.split("\n")
+assert "[" not in example, "example still has an unfilled placeholder"
+assert formula.count(" — ") == 1 and example.count(" — ") == 1
+assert len(formula.split()) + len(example.split()) < 40
+
 out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 os.makedirs(out_dir, exist_ok=True)
 with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
